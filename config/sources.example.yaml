@@ -1,5 +1,6 @@
 # Which job sources to read. Copy to config/sources.yaml and edit. One entry per line.
 # Formats: greenhouse:<board_token>  lever:<company>  ashby:<board>  workable:<account>  arbeitnow  remotive  remotive:<category>
+#          jobicy:<keyword>  himalayas:<keyword>  remoteok  remotive-search:<keyword>
 #          adzuna:<country>:<what>:<where>   (needs ADZUNA_APP_ID and ADZUNA_APP_KEY in your .env)
 # Replace the example names below with companies you actually care about (the name is the last part of their public careers link).
 sources:

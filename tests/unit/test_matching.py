@@ -117,3 +117,20 @@ class FilterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TitleFilterTests(unittest.TestCase):
+    def test_title_matches_needs_every_word_of_one_phrase(self):
+        from autopilot.agents.matching.filters import title_matches
+        self.assertTrue(title_matches("Senior Data Analyst (Remote)", ["data analyst"]))
+        self.assertTrue(title_matches("Analyst, Data", ["data analyst"]))
+        self.assertFalse(title_matches("Data Engineer", ["data analyst"]))
+        self.assertFalse(title_matches("Database Analyst", ["data analyst"]))      # whole words only
+        self.assertTrue(title_matches("Statistician", ["data analyst", "statistician"]))
+        self.assertTrue(title_matches("C++ Developer", ["c++ developer"]))
+        self.assertFalse(title_matches("Anything", [""]))
+
+    def test_filter_counts_not_relevant(self):
+        jobs = [job(title="Data Analyst", url="a", jid="1"), job(title="Chef", url="b", jid="2")]
+        kept, dropped = apply_filters(jobs, {"require_title_phrases": ["data analyst"]})
+        self.assertEqual(([j.title for j in kept], dropped["not relevant"]), (["Data Analyst"], 1))

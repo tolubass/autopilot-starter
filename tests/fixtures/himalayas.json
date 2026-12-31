@@ -1,0 +1,5 @@
+{"totalCount": 2, "jobs": [
+ {"title": "Statistician", "companyName": "Example Health", "locationRestrictions": ["Germany", "France"], "description": "<p>Models and R.</p>", "pubDate": 1798675200,
+  "applicationLink": "https://himalayas.app/companies/example-health/jobs/statistician", "guid": "https://himalayas.app/companies/example-health/jobs/statistician", "seniority": ["Mid-level"], "employmentType": "Full Time"},
+ {"title": "Designer", "companyName": "Studio", "locationRestrictions": [], "excerpt": "Design.", "pubDate": "not-a-number", "guid": "https://himalayas.app/companies/studio/jobs/designer"}
+]}

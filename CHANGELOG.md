@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- New `search` command: broad keyword search across public aggregator feeds, no company names needed.
+- New connectors: Jobicy, Himalayas, Remote OK; Remotive keyword search.
+- New strict title filter (`require_title_phrases`) and drop reason `not relevant`.
+- 140 tests.
+
 ## 0.3.0
 
 - Restructured into an installable `src/autopilot` package with layered agents, an orchestrator, a CLI and a read-only API.

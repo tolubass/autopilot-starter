@@ -1,0 +1,5 @@
+{"jobCount": 2, "jobs": [
+ {"id": 11, "url": "https://jobicy.com/jobs/11-data-analyst", "jobTitle": "Data Analyst", "companyName": "Example Co", "jobGeo": "Anywhere",
+  "jobIndustry": ["Data Science"], "jobType": ["Full-Time"], "jobLevel": "Any", "jobExcerpt": "short", "jobDescription": "<p>Python &amp; SQL work.</p>", "pubDate": "2026-12-28 10:00:00"},
+ {"id": 12, "url": "https://jobicy.com/jobs/12-chef", "jobTitle": "Chef", "companyName": "Kitchen Ltd", "jobGeo": ["USA", "Canada"], "jobExcerpt": "cook", "pubDate": "2026-12-20 09:00:00"}
+]}

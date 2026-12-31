@@ -8,7 +8,7 @@ This is a deliberately generic starter: a clean, tested foundation you can read 
 
 | Layer | What it does |
 |---|---|
-| Search agent | Eight connectors (Greenhouse, Lever, Ashby, Workable, Arbeitnow, Remotive, Adzuna, local file) behind one interface. Polite by design: honest User-Agent, enforced pause, size cap. |
+| Search agent | Eleven connectors (Greenhouse, Lever, Ashby, Workable, Arbeitnow, Remotive, Jobicy, Himalayas, Remote OK, Adzuna, local file) behind one interface, plus a broad keyword `search`. Polite by design: honest User-Agent, enforced pause, size cap. |
 | Matching agent | Filters (duplicates, excluded words, location, company, age), advert fact extraction (years, degree, remote, deadline, each with its evidence) and an explainable 0 to 1 score. |
 | Resume agent | Reads `.txt`, `.md`, `.docx` and `.pdf`, finds sections, roles and skills, and tells you when it could not. It never invents words. |
 | Approval agent | A file-backed queue. Every item starts `pending`. `require_approved()` is the guard any future action must pass. |
@@ -30,6 +30,7 @@ cp config/sources.example.yaml config/sources.yaml     # then edit it
 cp .env.example .env                                   # optional: keys, email
 
 python -m autopilot doctor
+python -m autopilot search "data analyst" --where remote --dry-run   # broad keyword search, no company names needed
 python -m autopilot run --sources-file config/sources.yaml --dry-run
 python -m autopilot run --sources-file config/sources.yaml
 python -m autopilot queue list
@@ -46,6 +47,7 @@ python -m autopilot run --source file:tests/fixtures/jobs_local.json --profile t
 
 | Command | Purpose |
 |---|---|
+| `search` | Broad keyword search across public job feeds (`--where`, `--country`, `--dry-run`) |
 | `run` | Read sources, filter, score, track and queue new jobs (`--dry-run`, `--top`, `--digest`) |
 | `queue list / approve / reject` | Review and decide on queued jobs |
 | `tracker summary / list / export / status` | The record of everything seen |

@@ -1,6 +1,6 @@
 # autopilot-starter: Technical Documentation
 
-Version 0.3.0
+Version 0.4.0
 
 ## Contents
 
@@ -36,7 +36,8 @@ The program stops at the queue. It contains no code that contacts an employer, f
 Typical session:
 
 ```
-python -m autopilot run --sources-file config/sources.yaml   # find and queue
+python -m autopilot search "data analyst" --where remote   # broad keyword search, no company names needed
+python -m autopilot run --sources-file config/sources.yaml   # or read the company boards you list
 python -m autopilot queue list --state pending                # review
 python -m autopilot queue approve <key> --note "..."          # decide
 python -m autopilot tracker status <key> applied              # record what you did by hand
@@ -116,6 +117,7 @@ python -m autopilot [--version] <command> [options]
 
 | Command | Options | Description |
 |---|---|---|
+| `search KEYWORD...` | `--where WORD...`, `--country CC`, `--profile FILE`, `--top N` (10), `--dry-run`, `--digest` | Broad keyword search across the public aggregator feeds (section 7.1) |
 | `run` | `--source SPEC` (repeatable), `--sources-file FILE`, `--profile FILE`, `--top N` (10), `--dry-run`, `--digest` | Run the pipeline |
 | `queue list` | `--state pending\|approved\|rejected` | Show queued jobs and counts |
 | `queue approve KEY` / `reject KEY` | `--note TEXT` | Record your decision |
@@ -163,13 +165,36 @@ All connectors implement `name` and `fetch() -> list[Job]`. Each has a pure `par
 | `arbeitnow` | Arbeitnow job board API | |
 | `remotive` or `remotive:<category>` | Remotive remote jobs API | |
 | `adzuna:<country>:<what>:<where>` | Adzuna search API | needs free API keys |
+| `remotive-search:<keyword>` | Remotive keyword search | |
+| `jobicy` or `jobicy:<keyword>` | Jobicy remote jobs feed | credit Jobicy and link to the job |
+| `himalayas` or `himalayas:<keyword>` | Himalayas remote jobs API | credit Himalayas and link to the job |
+| `remoteok` | Remote OK feed | link back to Remote OK and name it as the source |
 | `file:<path>` | a local JSON file | useful for demos and tests |
 
 The HTTP helper (`agents/search/http.py`) always sends an honest `User-Agent`, pauses after every request including failed ones, caps response size, and converts failures to `SourceError` with a safe message. A 401, 403 or 429 produces a "stop and try later" message; there are no retry loops.
 
+### 7.1 Broad search
+
+Company boards can only be read one company at a time. To search by keyword without knowing company names, use:
+
+```bash
+python -m autopilot search "data analyst" "statistician" --where remote europe --top 15
+python -m autopilot search "data analyst" --dry-run          # look first, save nothing
+```
+
+What it does: for each keyword (up to 5) it queries the keyword-capable feeds (Remotive, Himalayas, Jobicy) and also reads the latest-jobs feeds (Arbeitnow, Remote OK), plus Adzuna if you pass `--country` and have its free keys. Results then go through the normal pipeline: strict title filter, duplicate removal, optional `--where` location words, scoring (using `config/profile.yaml` if it exists, otherwise your keywords alone), queue.
+
+A search makes roughly 3 requests per keyword plus 2, each followed by the enforced pause, so expect 20 to 40 seconds. Run it once or twice a day, not in a loop. Remotive in particular asks users to keep requests to a handful per day.
+
+Limits to be aware of: these feeds mostly list remote and European roles and are not the whole internet; `--where` matches the text of the location field, which is sometimes a country and sometimes "Worldwide" or "Remote", so try several words; a quiet result for a niche keyword is normal.
+
+Feed terms: Remotive, Himalayas, Jobicy and Remote OK ask users to credit them and link back to the original listing. Every result keeps its original link and the source name; keep both if you show or share results.
+
 ## 8. Matching agent
 
-**Filters** run before scoring and report a count per reason: `duplicate` (same link, or same title and company), `excluded word`, `location`, `company`, `too old`.
+**Filters** run before scoring and report a count per reason: `duplicate` (same link, or same title and company), `excluded word`, `not relevant`, `location`, `company`, `too old`.
+
+**Title relevance** (`require_title_phrases`, used by `search`): a job is kept only if its title contains every whole word of at least one of your keywords. Feeds match loosely, so this removes unrelated results. The drop reason is `not relevant`.
 
 **Advert facts** (`advert_facts.extract`) pull out the years of experience asked for, the highest degree mentioned, whether the role is remote or on-site, and any deadline text. Every fact carries its `evidence`, the exact text it came from, so a wrong extraction is easy to spot.
 

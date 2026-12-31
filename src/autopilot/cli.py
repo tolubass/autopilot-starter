@@ -1,6 +1,7 @@
 """Command-line interface.
 
     python -m autopilot run --source greenhouse:<token> [--source ...] | --sources-file config/sources.yaml  [--profile ...] [--top 10] [--dry-run] [--digest]
+    python -m autopilot search "data analyst" ["statistician" ...] [--where remote ...] [--country gb] [--profile ...] [--top 10] [--dry-run] [--digest]
     python -m autopilot queue list [--state pending] | approve <key> [--note ...] | reject <key> [--note ...]
     python -m autopilot tracker summary | list [--status queued] | export <file.csv> | status <key> <status> [--note ...]
     python -m autopilot check-cv <cv.txt|.md|.docx|.pdf>
@@ -20,6 +21,7 @@ from autopilot.agents.notification import build_digest, send_digest
 from autopilot.agents.resume import check_parse, parse_cv
 from autopilot.agents.resume.cv_text import extract_text
 from autopilot.agents.search import build
+from autopilot.agents.search.discover import discovery_specs
 from autopilot.agents.tracking import Tracker
 from autopilot.core import memory, profile as profile_mod
 from autopilot.core.config import Settings
@@ -55,11 +57,8 @@ def read_sources(args) -> list[str]:
     return specs
 
 
-def cmd_run(args, settings: Settings) -> int:
-    prof = profile_mod.load(args.profile)
-    for p in profile_mod.problems(prof):
-        print("profile warning:", p)
-    connectors = [build(spec, settings.pause_seconds) for spec in read_sources(args)]
+def execute(args, settings: Settings, prof: dict, specs: list[str]) -> int:
+    connectors = [build(spec, settings.pause_seconds) for spec in specs]
     if args.dry_run:
         report = Pipeline(prof, connectors, None, None, top=args.top, dry_run=True).run()
     else:
@@ -76,12 +75,35 @@ def cmd_run(args, settings: Settings) -> int:
     dropped = ", ".join(f"{k} {v}" for k, v in report.dropped.items() if v) or "none"
     print(f"{report.jobs_read} jobs read, {report.jobs_kept} after filters (dropped: {dropped}), {report.already_seen} already seen")
     for s in report.queued:
-        print(f"{s.score:.2f}  {s.job.title}, {s.job.company}  ({s.job.location})\n      {'; '.join(s.reasons)}\n      {s.job.url}")
+        print(f"{s.score:.2f}  {s.job.title}, {s.job.company}  ({s.job.location})  [{s.job.source}]\n      {'; '.join(s.reasons)}\n      {s.job.url}")
     print(f"\n{len(report.queued)} new job(s) {'found (dry run: nothing saved)' if report.dry_run else 'queued'}. Nothing was applied for.")
     if args.digest and report.queued and not report.dry_run:
         send_digest(*build_digest(report.queued))
         print("digest emailed to yourself")
     return 0
+
+
+def cmd_run(args, settings: Settings) -> int:
+    prof = profile_mod.load(args.profile)
+    for p in profile_mod.problems(prof):
+        print("profile warning:", p)
+    return execute(args, settings, prof, read_sources(args))
+
+
+def cmd_search(args, settings: Settings) -> int:
+    """Broad keyword search across the public aggregator feeds. Uses your profile for scoring if you have one, otherwise just the keywords."""
+    path = Path(args.profile)
+    prof = profile_mod.load(path) if path.exists() else {}
+    prof = dict(prof)
+    prof["target_titles"] = list(args.query) + [t for t in prof.get("target_titles", []) if t not in args.query]
+    prof["require_title_phrases"] = list(args.query)
+    if args.where:
+        prof["require_location_words"] = list(args.where)
+    specs = discovery_specs(args.query, args.country)
+    print(f"searching {len(specs)} feeds for: {', '.join(args.query)}" + (f" (location contains: {', '.join(args.where)})" if args.where else ""))
+    code = execute(args, settings, prof, specs)
+    print("Jobs come from public feeds (Remotive, Himalayas, Jobicy, Remote OK, Arbeitnow, Adzuna). Open each link to see the original listing.")
+    return code
 
 
 def cmd_queue(args, settings: Settings) -> int:
@@ -165,6 +187,16 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--dry-run", action="store_true", help="read and score but save nothing")
     r.add_argument("--digest", action="store_true", help="email the list to yourself (needs SMTP settings in .env)")
     r.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("search", help="broad keyword search across public job feeds")
+    s.add_argument("query", nargs="+", help='one or more keywords or phrases, for example "data analyst" "statistician"')
+    s.add_argument("--where", nargs="+", help="the location must contain one of these words, for example remote europe")
+    s.add_argument("--country", help="two-letter country code for Adzuna (needs its free keys in .env), for example gb")
+    s.add_argument("--profile", default="config/profile.yaml", help="optional: used for scoring if the file exists")
+    s.add_argument("--top", type=int, default=10)
+    s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--digest", action="store_true")
+    s.set_defaults(func=cmd_search)
 
     q = sub.add_parser("queue", help="look at or decide on queued jobs")
     q.add_argument("action", choices=["list", "approve", "reject"])

@@ -192,3 +192,65 @@ class HttpHelperTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BroadSearchParserTests(unittest.TestCase):
+    def test_jobicy(self):
+        from autopilot.agents.search.connectors import jobicy
+        jobs = jobicy.parse(load("jobicy.json"))
+        self.assertEqual((jobs[0].title, jobs[0].description, jobs[0].location), ("Data Analyst", "Python & SQL work.", "Anywhere"))
+        self.assertEqual((jobs[1].location, jobs[1].job_id), ("USA, Canada", "12"))
+        self.assertEqual(jobicy.parse({}), [])
+
+    def test_himalayas(self):
+        from autopilot.agents.search.connectors import himalayas
+        jobs = himalayas.parse(load("himalayas.json"))
+        self.assertEqual((jobs[0].location, jobs[0].posted, jobs[0].url.endswith("/statistician")), ("Germany, France", "2026-12-31", True))
+        self.assertEqual((jobs[1].location, jobs[1].posted, jobs[1].description), ("remote", None, "Design."))
+
+    def test_remoteok_skips_the_legal_notice_and_empty_rows(self):
+        from autopilot.agents.search.connectors import remoteok
+        jobs = remoteok.parse(load("remoteok.json"))
+        self.assertEqual([j.title for j in jobs], ["Data Analyst"])
+        self.assertEqual((jobs[0].posted, jobs[0].extra["tags"]), ("2026-12-30", ["analytics"]))
+        self.assertEqual(remoteok.parse({"not": "a list"}), [])
+
+    def test_registry_knows_the_new_sources(self):
+        for spec, name in (("jobicy", "jobicy"), ("jobicy:data", "jobicy:data"), ("himalayas:data analyst", "himalayas:data analyst"), ("remoteok", "remoteok"),
+                           ("remotive-search:data analyst", "remotive:search=data analyst")):
+            self.assertEqual(build(spec).name, name)
+        with self.assertRaises(ValueError):
+            build("remotive-search")
+
+    def test_remotive_search_builds_an_encoded_url(self):
+        from autopilot.agents.search.connectors.remotive import RemotiveConnector
+        with mock.patch("autopilot.agents.search.connectors.remotive.get_json", return_value={"jobs": []}) as g:
+            RemotiveConnector(None, 1.0, search="data analyst").fetch()
+        self.assertTrue(g.call_args[0][0].endswith("?search=data%20analyst"))
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_specs_for_keywords(self):
+        from autopilot.agents.search.discover import discovery_specs
+        specs = discovery_specs(["data analyst", "statistician"], env={})
+        self.assertEqual(specs[:2], ["arbeitnow", "remoteok"])
+        self.assertIn("himalayas:statistician", specs)
+        self.assertIn("remotive-search:data analyst", specs)
+        self.assertFalse(any(s.startswith("adzuna") for s in specs))
+        for s in specs:
+            build(s)                                                  # every generated spec must be buildable
+
+    def test_adzuna_only_with_keys_and_a_country(self):
+        from autopilot.agents.search.discover import discovery_specs
+        keys = {"ADZUNA_APP_ID": "x", "ADZUNA_APP_KEY": "y"}
+        self.assertIn("adzuna:gb:analyst", discovery_specs(["analyst"], "gb", keys))
+        self.assertFalse(any(s.startswith("adzuna") for s in discovery_specs(["analyst"], None, keys)))
+        self.assertFalse(any(s.startswith("adzuna") for s in discovery_specs(["analyst"], "gb", {})))
+
+    def test_keyword_cap_and_empty_input(self):
+        from autopilot.agents.search.discover import MAX_QUERIES, discovery_specs
+        specs = discovery_specs([f"k{i}" for i in range(20)], env={})
+        self.assertEqual(sum(s.startswith("himalayas:") for s in specs), MAX_QUERIES)
+        for bad in ([], ["  ", ""]):
+            with self.assertRaises(ValueError):
+                discovery_specs(bad, env={})
