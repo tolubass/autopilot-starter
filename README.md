@@ -1,45 +1,61 @@
 # autopilot-starter
 
-A small, generic starting point for a **human-approved job search assistant**. It shows the basic shape of such a system and leaves the important parts for you to build and tune.
+A small, working skeleton for a **human-approved job search assistant**. It finds jobs from public sources, filters and scores them against your profile, remembers what it has shown you, and puts the best new ones in an **approval queue** where nothing happens until you approve it.
 
-What it does today:
-
-1. **Finds jobs** from a company's public Greenhouse job board (public API, read only).
-2. **Scores** each job against a simple profile you write (an example scorer that you are meant to replace).
-3. **Queues** the best matches in an **approval queue**. Nothing can be acted on until a person approves it.
-
-What it does **not** do: it does not apply for anything, fill forms, send email or log in anywhere. Those parts are left for you to design, and DOCUMENTATION.md explains what to think about when you do.
+It does **not** apply for anything, fill forms, log in anywhere or email anyone but you. That part is left for you to design; [DOCUMENTATION.md](DOCUMENTATION.md) explains how to think about it and gives a full roadmap.
 
 ## Quick start
 
 ```bash
 python -m venv venv
-venv\Scripts\activate            # on macOS or Linux: source venv/bin/activate
+venv\Scripts\activate            # macOS or Linux: source venv/bin/activate
 pip install -r requirements.txt
 
 copy config\profile.example.yaml config\profile.yaml     # then edit it with your own details
-python -m starter.run --board <greenhouse_board_token>    # for example the part after boards.greenhouse.io/
+python -m unittest discover -s tests                      # 30+ tests, no internet needed
+
+python -m starter.run --source greenhouse:<board_token>   # read one company's public job board
 python -m starter.approval list
 python -m starter.approval approve <job_key>
 ```
 
-Run the tests (no internet needed): `python -m unittest discover -s tests -v`
+Add more sources with more `--source` flags, or list them in `config/sources.yaml`.
+
+## Job sources included
+
+| Source text | Reads |
+|---|---|
+| `greenhouse:<token>` | A company's public Greenhouse job board |
+| `lever:<company>` | A company's public Lever postings |
+| `ashby:<board>` | A company's public Ashby job board |
+| `workable:<account>` | A company's public Workable job list |
+| `arbeitnow` | The public Arbeitnow job board feed (mostly Europe) |
+| `remotive`, `remotive:<category>` | The public Remotive remote-jobs feed (one request per run) |
+| `adzuna:<country>:<what>:<where>` | The Adzuna API (needs your own free keys in `.env`) |
+
+All of them use documented public endpoints, read listings only, wait between requests and stop when a site says no.
 
 ## What is in the box
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `starter/models.py` | The shape of a job |
-| `starter/connectors/` | How to add a job source (one example included) |
-| `starter/scoring.py` | A simple example scorer: replace it |
-| `starter/cv_parser.py` | A generic CV reader with a built-in check that it found your roles |
-| `starter/approval.py` | The human-approval queue |
-| `starter/memory_check.py` | A memory check to run before starting heavy work such as a browser |
-| `starter/run.py` | Ties it together: find, score, queue |
-| `config/profile.example.yaml` | A fictional example profile |
+| `starter/run.py` | The pipeline: read, filter, score, track, queue, optional digest email to yourself |
+| `starter/connectors/` | The sources above, a polite HTTP helper and a registry. Add your own in minutes |
+| `starter/filters.py` | Hard filters and de-duplication |
+| `starter/scoring.py` | A simple example scorer (replace it) |
+| `starter/tracking.py` | SQLite tracker so you never see or apply to the same job twice |
+| `starter/approval.py` | The approval queue (`pending`, `approved`, `rejected`) |
+| `starter/notify.py` | Plain-text digest, optionally emailed to yourself |
+| `starter/profile.py` | Loads and checks your profile in plain words |
+| `starter/cv_parser.py` | A generic CV reader with a check that it found your roles |
+| `starter/memory_check.py` | Free-memory tiers, to use before heavy work |
+| `config/` | Example profile and example sources (a fictional person, not a real one) |
+| `tests/` | Tests for all of the above |
 
 ## Your private files
 
-`config/profile.yaml`, `.env`, CVs and everything under `data/` and `output/` are git-ignored. Never commit personal details or passwords.
+`config/profile.yaml`, `.env`, CVs, and everything under `data/` and `output/` are git-ignored. Never commit personal details or passwords.
 
-Read [DOCUMENTATION.md](DOCUMENTATION.md) next: it explains the design, the safety rules and a roadmap of what to build.
+## Where to go next
+
+Read [DOCUMENTATION.md](DOCUMENTATION.md): what it is for, how to install and run it, how each part works, how to add a connector, troubleshooting, safety rules, and a roadmap of what to build next.

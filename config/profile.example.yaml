@@ -1,19 +1,28 @@
 # Example profile for a FICTIONAL person. Copy this file to config/profile.yaml and replace everything with your own details.
 # config/profile.yaml is git-ignored: your real profile never gets committed.
+# Every key below is optional except target_titles and skills, which the scorer needs.
 
 name: "Alex Example"                 # not a real person
+
+# --- used by the scorer (starter/scoring.py) ---
 target_titles:                       # a job title that contains any of these scores higher
   - "data analyst"
   - "data scientist"
   - "machine learning engineer"
-avoid_title_words:                   # a title containing any of these scores 0
-  - "intern"
-  - "director"
 skills:                              # words looked for in the title and description
   - "python"
   - "sql"
   - "statistics"
   - "tableau"
-preferred_locations:                 # leave the list empty to accept any location
+avoid_title_words:                   # a title containing any of these scores 0
+  - "intern"
+  - "director"
+preferred_locations:                 # adds a small bonus when the location matches; leave empty to accept any
   - "remote"
   - "berlin"
+
+# --- used by the filters (starter/filters.py), which run BEFORE scoring ---
+exclude_words: []                    # a job whose title or description has any of these is dropped, for example "security clearance"
+require_location_words: []           # if not empty, the location must contain one of these, for example ["remote", "germany"]
+exclude_companies: []                # company names you never want to see
+max_age_days: 45                     # drop jobs posted longer ago than this (jobs with no date are kept)
