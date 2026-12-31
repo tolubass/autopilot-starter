@@ -4,7 +4,7 @@
 
 name: "Alex Example"                 # not a real person
 
-# --- used by the scorer (starter/scoring.py) ---
+# --- used by the scorer (src/autopilot/agents/matching/scoring.py) ---
 target_titles:                       # a job title that contains any of these scores higher
   - "data analyst"
   - "data scientist"
@@ -21,8 +21,11 @@ preferred_locations:                 # adds a small bonus when the location matc
   - "remote"
   - "berlin"
 
-# --- used by the filters (starter/filters.py), which run BEFORE scoring ---
+# --- used by the filters (src/autopilot/agents/matching/filters.py), which run BEFORE scoring ---
 exclude_words: []                    # a job whose title or description has any of these is dropped, for example "security clearance"
 require_location_words: []           # if not empty, the location must contain one of these, for example ["remote", "germany"]
 exclude_companies: []                # company names you never want to see
 max_age_days: 45                     # drop jobs posted longer ago than this (jobs with no date are kept)
+
+# --- optional: experience ceiling ---
+max_years_required: 5                # the scorer lowers the score of adverts that ask for more years than this (leave out to ignore)

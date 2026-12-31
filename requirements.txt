@@ -1,2 +1,4 @@
+# Runtime dependencies. For development and the optional features, install the package instead:
+#   pip install -e ".[api,docs]"
 pyyaml>=6.0
 psutil>=5.9

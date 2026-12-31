@@ -1,5 +1,6 @@
 # Your private files: never commit these
 config/profile.yaml
+config/sources.yaml
 .env
 .env.*
 !.env.example
@@ -11,10 +12,16 @@ output/
 *.pdf
 *.docx
 cv/
+!tests/fixtures/*.docx
 
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
 venv/
 .pytest_cache/
+.coverage
+htmlcov/

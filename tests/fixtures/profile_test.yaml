@@ -1,0 +1,8 @@
+name: Test Person
+target_titles: [data analyst, machine learning engineer]
+skills: [python, sql, statistics]
+avoid_title_words: [intern]
+preferred_locations: [remote, berlin]
+exclude_words: [clearance]
+max_years_required: 3
+max_age_days: 45

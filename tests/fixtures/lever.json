@@ -1,0 +1,5 @@
+[
+  {"id": "a1", "text": "Data Analyst", "categories": {"location": "Berlin", "team": "Data", "commitment": "Full-time"}, "hostedUrl": "https://example.org/lever/a1",
+   "descriptionPlain": "Use SQL and Python every day.", "createdAt": 1767225600000},
+  {"id": "a2", "text": "Recruiter", "categories": {"location": "London"}, "hostedUrl": "https://example.org/lever/a2", "descriptionPlain": "Hire people."}
+]

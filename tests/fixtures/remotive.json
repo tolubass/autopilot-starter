@@ -1,0 +1,6 @@
+{"jobs": [
+  {"id": 5, "title": "Analytics Engineer", "company_name": "Example Inc", "url": "https://example.org/remotive/5", "category": "Data", "candidate_required_location": "Worldwide",
+   "description": "<p>SQL <b>modelling</b></p>", "publication_date": "2026-12-12T00:00:00", "salary": "$80k"},
+  {"id": 6, "title": "Writer", "company_name": "Example Inc", "url": "https://example.org/remotive/6", "category": "Writing", "candidate_required_location": "",
+   "description": "Write.", "publication_date": "2026-12-13T00:00:00"}
+]}

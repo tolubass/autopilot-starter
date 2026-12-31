@@ -1,0 +1,4 @@
+{"results": [
+  {"id": "9", "title": "Data Analyst", "company": {"display_name": "Example Ltd"}, "location": {"display_name": "London"}, "redirect_url": "https://example.org/adzuna/9",
+   "description": "Analyse data with SQL.", "created": "2026-12-14T00:00:00Z", "salary_min": 40000, "salary_max": 55000}
+]}

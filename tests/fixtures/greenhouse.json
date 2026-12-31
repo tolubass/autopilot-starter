@@ -1,0 +1,8 @@
+{"jobs": [
+  {"id": 101, "title": "Data Analyst", "absolute_url": "https://example.org/jobs/101", "location": {"name": "Remote"}, "updated_at": "2026-12-20T10:00:00-05:00",
+   "content": "&lt;p&gt;We use &amp;amp; love Python and SQL. 3+ years of experience. Bachelor's degree.&lt;/p&gt;"},
+  {"id": 102, "title": "Senior Data Scientist", "absolute_url": "https://example.org/jobs/102", "location": {"name": "Berlin"}, "updated_at": "2026-12-01T10:00:00-05:00",
+   "content": "&lt;p&gt;Machine learning, Python, statistics. 8 years of experience. Master's degree. Remote possible.&lt;/p&gt;"},
+  {"id": 103, "title": "Office Chef", "absolute_url": "https://example.org/jobs/103", "location": {"name": "Paris"}, "updated_at": "2026-11-01T10:00:00-05:00",
+   "content": "&lt;p&gt;Cooking for the team.&lt;/p&gt;"}
+]}

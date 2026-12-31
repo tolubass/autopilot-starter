@@ -1,0 +1,6 @@
+{"name": "Example Org", "jobs": [
+  {"shortcode": "ABC123", "title": "Research Officer", "city": "Lisbon", "state": "", "country": "Portugal", "telecommuting": true,
+   "url": "https://example.org/workable/ABC123", "description": "<p>Do <b>data</b> work with <i>Python</i>.</p>", "published_on": "2026-12-10", "department": "Research"},
+  {"shortcode": "DEF456", "title": "Office Manager", "city": "Madrid", "country": "Spain", "telecommuting": false,
+   "url": "https://example.org/workable/DEF456", "description": "<p>Run the office.</p>", "published_on": "2026-12-11"}
+]}

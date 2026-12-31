@@ -1,61 +1,97 @@
 # autopilot-starter
 
-A small, working skeleton for a **human-approved job search assistant**. It finds jobs from public sources, filters and scores them against your profile, remembers what it has shown you, and puts the best new ones in an **approval queue** where nothing happens until you approve it.
+A small, human-approved **job search assistant** written in Python. It reads public job boards, filters and ranks the postings against your profile, remembers what it has already shown you, and puts the best new ones in an **approval queue**. A person decides what happens next. **The program never applies for anything.**
 
-It does **not** apply for anything, fill forms, log in anywhere or email anyone but you. That part is left for you to design; [DOCUMENTATION.md](DOCUMENTATION.md) explains how to think about it and gives a full roadmap.
+This is a deliberately generic starter: a clean, tested foundation you can read in an afternoon and extend, not a finished product.
+
+## Features
+
+| Layer | What it does |
+|---|---|
+| Search agent | Eight connectors (Greenhouse, Lever, Ashby, Workable, Arbeitnow, Remotive, Adzuna, local file) behind one interface. Polite by design: honest User-Agent, enforced pause, size cap. |
+| Matching agent | Filters (duplicates, excluded words, location, company, age), advert fact extraction (years, degree, remote, deadline, each with its evidence) and an explainable 0 to 1 score. |
+| Resume agent | Reads `.txt`, `.md`, `.docx` and `.pdf`, finds sections, roles and skills, and tells you when it could not. It never invents words. |
+| Approval agent | A file-backed queue. Every item starts `pending`. `require_approved()` is the guard any future action must pass. |
+| Tracking agent | SQLite record of every job seen, with status history, notes and CSV export. |
+| Notification agent | Optional plain-text digest emailed to yourself. |
+| Orchestrator | Runs the stages in order. One failing source never stops the others; very low memory stops cleanly; a dry run writes nothing. |
+| Interfaces | A command-line tool and an optional read-only HTTP API. |
 
 ## Quick start
 
 ```bash
-python -m venv venv
-venv\Scripts\activate            # macOS or Linux: source venv/bin/activate
-pip install -r requirements.txt
+git clone https://github.com/tolubass/autopilot-starter.git
+cd autopilot-starter
+python -m venv venv && source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -e ".[api,docs]"
 
-copy config\profile.example.yaml config\profile.yaml     # then edit it with your own details
-python -m unittest discover -s tests                      # 30+ tests, no internet needed
+cp config/profile.example.yaml config/profile.yaml     # then edit it
+cp config/sources.example.yaml config/sources.yaml     # then edit it
+cp .env.example .env                                   # optional: keys, email
 
-python -m starter.run --source greenhouse:<board_token>   # read one company's public job board
-python -m starter.approval list
-python -m starter.approval approve <job_key>
+python -m autopilot doctor
+python -m autopilot run --sources-file config/sources.yaml --dry-run
+python -m autopilot run --sources-file config/sources.yaml
+python -m autopilot queue list
+python -m autopilot queue approve <key> --note "checked the advert"
 ```
 
-Add more sources with more `--source` flags, or list them in `config/sources.yaml`.
+Try it with no setup and no network, using the bundled sample file:
 
-## Job sources included
+```bash
+python -m autopilot run --source file:tests/fixtures/jobs_local.json --profile tests/fixtures/profile_test.yaml --dry-run
+```
 
-| Source text | Reads |
+## Commands
+
+| Command | Purpose |
 |---|---|
-| `greenhouse:<token>` | A company's public Greenhouse job board |
-| `lever:<company>` | A company's public Lever postings |
-| `ashby:<board>` | A company's public Ashby job board |
-| `workable:<account>` | A company's public Workable job list |
-| `arbeitnow` | The public Arbeitnow job board feed (mostly Europe) |
-| `remotive`, `remotive:<category>` | The public Remotive remote-jobs feed (one request per run) |
-| `adzuna:<country>:<what>:<where>` | The Adzuna API (needs your own free keys in `.env`) |
+| `run` | Read sources, filter, score, track and queue new jobs (`--dry-run`, `--top`, `--digest`) |
+| `queue list / approve / reject` | Review and decide on queued jobs |
+| `tracker summary / list / export / status` | The record of everything seen |
+| `check-cv` | Report whether a CV's roles and skills were found |
+| `doctor` | Check your setup |
+| `serve` | Start the read-only API on `127.0.0.1` |
 
-All of them use documented public endpoints, read listings only, wait between requests and stop when a site says no.
+## Project layout
 
-## What is in the box
+```
+src/autopilot/
+  core/            config, errors, models, logging, profile checks, memory tiers
+  agents/
+    search/        connectors, registry, polite HTTP helper
+    matching/      filters, advert facts, scoring
+    resume/        text extraction and CV parsing
+    approval/      the approval queue
+    tracking/      SQLite tracker
+    notification/  email digest
+  orchestrator/    the pipeline
+  api/             read-only FastAPI app
+  cli.py
+tests/
+  unit/            one module per area, no network
+  integration/     real pipeline, real SQLite, real local web server
+  e2e/             the real command line in a subprocess
+docs/              architecture, testing, security and privacy, roadmap
+```
 
-| Path | Purpose |
-|---|---|
-| `starter/run.py` | The pipeline: read, filter, score, track, queue, optional digest email to yourself |
-| `starter/connectors/` | The sources above, a polite HTTP helper and a registry. Add your own in minutes |
-| `starter/filters.py` | Hard filters and de-duplication |
-| `starter/scoring.py` | A simple example scorer (replace it) |
-| `starter/tracking.py` | SQLite tracker so you never see or apply to the same job twice |
-| `starter/approval.py` | The approval queue (`pending`, `approved`, `rejected`) |
-| `starter/notify.py` | Plain-text digest, optionally emailed to yourself |
-| `starter/profile.py` | Loads and checks your profile in plain words |
-| `starter/cv_parser.py` | A generic CV reader with a check that it found your roles |
-| `starter/memory_check.py` | Free-memory tiers, to use before heavy work |
-| `config/` | Example profile and example sources (a fictional person, not a real one) |
-| `tests/` | Tests for all of the above |
+## Testing
 
-## Your private files
+```bash
+make test          # unit, integration and end-to-end tests
+```
 
-`config/profile.yaml`, `.env`, CVs, and everything under `data/` and `output/` are git-ignored. Never commit personal details or passwords.
+No test touches the internet. See [docs/testing.md](docs/testing.md).
 
-## Where to go next
+## Documentation
 
-Read [DOCUMENTATION.md](DOCUMENTATION.md): what it is for, how to install and run it, how each part works, how to add a connector, troubleshooting, safety rules, and a roadmap of what to build next.
+- [DOCUMENTATION.md](DOCUMENTATION.md): the full manual
+- [docs/architecture.md](docs/architecture.md): design and data flow
+- [docs/testing.md](docs/testing.md): test strategy
+- [docs/security-and-privacy.md](docs/security-and-privacy.md): what is and is not stored or sent
+- [docs/roadmap.md](docs/roadmap.md): where to take it next
+- [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md)
+
+## Responsible use
+
+Use official public job-board APIs, keep the built-in pause, and respect each site's terms. The tool stops when a source answers 401, 403 or 429. It does not bypass logins, CAPTCHAs or rate limits, and it never sends anything to an employer.

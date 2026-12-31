@@ -1,0 +1,5 @@
+{"jobs": [
+  {"id": "x1", "title": "Machine Learning Engineer", "location": "Remote", "jobUrl": "https://example.org/ashby/x1", "isListed": true, "isRemote": true,
+   "department": "AI", "descriptionPlain": "Build models with Python.", "publishedAt": "2026-12-15T00:00:00.000+00:00"},
+  {"id": "x2", "title": "Hidden Role", "location": "Remote", "jobUrl": "https://example.org/ashby/x2", "isListed": false}
+]}

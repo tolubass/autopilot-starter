@@ -1,0 +1,10 @@
+[
+  {"id": "L1", "title": "Data Analyst", "company": "Example Corp", "location": "Remote", "url": "https://example.org/local/L1",
+   "description": "We use Python and SQL. 2 years of experience. Bachelor's degree. Remote.", "posted": "2026-12-28"},
+  {"id": "L2", "title": "Machine Learning Engineer", "company": "Example Labs", "location": "Berlin", "url": "https://example.org/local/L2",
+   "description": "Python, statistics, models. 4 years of experience. Master's degree.", "posted": "2026-12-27"},
+  {"id": "L3", "title": "Data Analyst Intern", "company": "Example Corp", "location": "Remote", "url": "https://example.org/local/L3",
+   "description": "Python and SQL practice.", "posted": "2026-12-27"},
+  {"id": "L4", "title": "Warehouse Operative", "company": "Example Logistics", "location": "Leeds", "url": "https://example.org/local/L4",
+   "description": "Lifting.", "posted": "2026-12-20"}
+]

@@ -1,0 +1,12 @@
+# Optional. Runs the read-only dashboard API against your local data folder.
+#   docker compose up --build
+# Then open http://127.0.0.1:8000/health   (the port is published on your own machine only)
+services:
+  dashboard:
+    build: .
+    command: ["python", "-c", "import uvicorn; from autopilot.api.app import create_app; uvicorn.run(create_app(), host='0.0.0.0', port=8000)"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/data
+      - ./config:/app/config:ro

@@ -1,0 +1,6 @@
+{"data": [
+  {"slug": "data-scientist-berlin-1", "company_name": "Example GmbH", "title": "Data Scientist", "description": "&lt;p&gt;Python &amp;amp; SQL&lt;/p&gt;", "remote": false,
+   "url": "https://example.org/arbeitnow/1", "location": "Berlin", "created_at": 1767225600, "tags": ["Data"]},
+  {"slug": "support-remote-2", "company_name": "Example BV", "title": "Support Agent", "description": "Help customers.", "remote": true,
+   "url": "https://example.org/arbeitnow/2", "location": "", "created_at": "not-a-number", "tags": []}
+]}
