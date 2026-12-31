@@ -6,6 +6,7 @@
 - New connectors: Jobicy, Himalayas, Remote OK; Remotive keyword search.
 - New strict title filter (`require_title_phrases`) and drop reason `not relevant`.
 - 140 tests.
+- Added the MIT licence.
 
 ## 0.3.0
 

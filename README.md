@@ -97,3 +97,7 @@ No test touches the internet. See [docs/testing.md](docs/testing.md).
 ## Responsible use
 
 Use official public job-board APIs, keep the built-in pause, and respect each site's terms. The tool stops when a source answers 401, 403 or 429. It does not bypass logins, CAPTCHAs or rate limits, and it never sends anything to an employer.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
