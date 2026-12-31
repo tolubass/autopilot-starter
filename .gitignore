@@ -1,0 +1,20 @@
+# Your private files: never commit these
+config/profile.yaml
+.env
+.env.*
+!.env.example
+data/
+output/
+*.log
+
+# CVs and personal documents
+*.pdf
+*.docx
+cv/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

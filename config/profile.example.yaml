@@ -1,0 +1,19 @@
+# Example profile for a FICTIONAL person. Copy this file to config/profile.yaml and replace everything with your own details.
+# config/profile.yaml is git-ignored: your real profile never gets committed.
+
+name: "Alex Example"                 # not a real person
+target_titles:                       # a job title that contains any of these scores higher
+  - "data analyst"
+  - "data scientist"
+  - "machine learning engineer"
+avoid_title_words:                   # a title containing any of these scores 0
+  - "intern"
+  - "director"
+skills:                              # words looked for in the title and description
+  - "python"
+  - "sql"
+  - "statistics"
+  - "tableau"
+preferred_locations:                 # leave the list empty to accept any location
+  - "remote"
+  - "berlin"
